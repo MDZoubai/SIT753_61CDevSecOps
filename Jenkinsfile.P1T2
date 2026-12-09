@@ -1,5 +1,10 @@
 pipeline { 
   agent any 
+  
+    triggers {
+        // Polls the GitHub repository every 5 minutes for new commits
+        pollSCM('* * * * *')
+    }
  
   stages { 
     stage('Checkout') { 
