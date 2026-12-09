@@ -1,42 +1,46 @@
-pipeline { 
-  agent any 
-  
-    triggers {
-        // Polls the GitHub repository every 5 minutes for new commits
-        pollSCM('* * * * *')
+pipeline {
+  agent any
+
+  environment {
+    // Make Jenkins use the nvm-installed Node/npm
+    PATH = "/Users/mohammadzoubai/.nvm/versions/node/v24.18.0/bin:${env.PATH}"
+  }
+
+  triggers {
+    // Polls the GitHub repository every 5 minutes for new commits
+    pollSCM('* * * * *')
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
     }
- 
-  stages { 
-    stage('Checkout') { 
-      steps { 
-        git branch: 'main', url: ' https://github.com/MDZoubai/SIT753_61CDevSecOps.git' 
-      } 
-    } 
- 
-    stage('Install Dependencies') { 
-      steps { 
-        sh 'npm install' 
-      } 
-    } 
- 
-    stage('Run Tests') { 
-      steps { 
-        sh 'npm test || true' // Allows pipeline to continue despite test failures 
-      } 
-    } 
- 
-    stage('Generate Coverage Report') { 
-      steps { 
-        // Ensure coverage report exists 
-        sh 'npm run coverage || true' 
-      } 
-    } 
- 
-    stage('NPM Audit (Security Scan)') { 
-      steps { 
-        sh 'npm audit || true' // This will show known CVEs in the output 
-      } 
-    } 
- 
-  } 
-} 
+
+    stage('Install Dependencies') {
+      steps {
+        sh 'node -v && npm -v'
+        sh 'npm install'
+      }
+    }
+
+    stage('Run Tests') {
+      steps {
+        sh 'npm test || true' // Allows pipeline to continue despite test failures
+      }
+    }
+
+    stage('Generate Coverage Report') {
+      steps {
+        sh 'npm run coverage || true'
+      }
+    }
+
+    stage('NPM Audit (Security Scan)') {
+      steps {
+        sh 'npm audit || true' // This will show known CVEs in the output
+      }
+    }
+  }
+}
