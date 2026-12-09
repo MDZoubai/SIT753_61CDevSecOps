@@ -2,8 +2,9 @@ pipeline {
   agent any
 
   environment {
-    // Make Jenkins use the nvm-installed Node/npm stuff
-    PATH = "/Users/mohammadzoubai/.nvm/versions/node/v24.18.0/bin:${env.PATH}"
+    // nvm Node/npm + SonarScanner CLI
+    PATH = "/Users/mohammadzoubai/.nvm/versions/node/v24.18.0/bin:/Users/mohammadzoubai/tools/sonar-scanner/bin:${env.PATH}"
+    SONAR_TOKEN = credentials('SONAR_TOKEN')
   }
 
   triggers {
@@ -40,6 +41,21 @@ pipeline {
     stage('NPM Audit (Security Scan)') {
       steps {
         sh 'npm audit || true' // This will show known CVEs in the output
+      }
+    }
+
+    stage('SonarCloud Analysis') {
+      steps {
+        sh '''
+          sonar-scanner \
+            -Dsonar.projectKey=MDZoubai_SIT753_61CDevSecOps \
+            -Dsonar.organization=MDZoubai \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.token=$SONAR_TOKEN \
+            -Dsonar.sources=. \
+            -Dsonar.exclusions=node_modules/**,coverage/**,test/** \
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+        '''
       }
     }
   }
