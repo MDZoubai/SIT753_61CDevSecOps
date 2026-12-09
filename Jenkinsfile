@@ -3,7 +3,7 @@ pipeline {
 
     triggers {
         // Polls the GitHub repository every 5 minutes for new commits
-        pollSCM('H/5 * * * *')
+        pollSCM('* * * * *')
     }
 
     environment {
