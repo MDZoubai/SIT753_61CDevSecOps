@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   environment {
-    // Make Jenkins use the nvm-installed Node/npm
+    // Make Jenkins use the nvm-installed Node/npm stuff
     PATH = "/Users/mohammadzoubai/.nvm/versions/node/v24.18.0/bin:${env.PATH}"
   }
 
